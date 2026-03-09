@@ -1,18 +1,10 @@
 package org.ananas.chatbotbackend.controller;
 
-import io.modelcontextprotocol.client.McpClient;
-import jakarta.annotation.PostConstruct;
-import org.ananas.chatbotbackend.config.VllmProperties;
-import org.ananas.chatbotbackend.service.MemoryService;
 import org.ananas.rag.service.SearchService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.messages.Message;
-import org.springframework.ai.model.function.FunctionCallback;
-import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
-import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -21,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
