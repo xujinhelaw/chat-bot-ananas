@@ -1,0 +1,31 @@
+name: vllm
+channels:
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/pytorch/
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/r
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/pro
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/msys2
+dependencies:
+  - python=3.9
+  - pip=24.2
+  - pip:
+    - -i https://pypi.tuna.tsinghua.edu.cn/simple/ # 这里是pip访问国外仓被墙，添加指定国内仓
+    - torch==2.7.0
+      - modelscope==1.28.0
+    - tiktoken==0.7.0
+    - accelerate==1.10.1
+    - fastapi==0.104.1
+    - uvicorn==0.24.0.post1
+    - requests==2.32.4
+    - transformers==4.53.0
+    - transformers_stream_generator==0.0.4
+    - peft==0.4.0
+    - datasets==2.10.1
+    - scipy==1.10.1
+    - bitsandbytes==0.47.0
+    - accelerate==1.10.1
+    - pip==24.2
+    - sentence_transformers==5.1.0
+    - pyarrow==14.0.0
+    - compressed-tensors==0.14.0

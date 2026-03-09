@@ -2,10 +2,13 @@ package org.ananas.chatbotbackend.controller;
 
 import io.modelcontextprotocol.client.McpClient;
 import jakarta.annotation.PostConstruct;
+import org.ananas.chatbotbackend.config.VllmProperties;
+import org.ananas.chatbotbackend.service.MemoryService;
 import org.ananas.rag.service.SearchService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.model.function.FunctionCallback;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
@@ -18,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -35,9 +39,8 @@ public class ChatController {
     @Autowired
     private SearchService searchService;
 
-    @Autowired
+    @Autowired(required = false)
     private ToolCallbackProvider toolCallbackProvider; // MCP Provider
-
 
     /**
      * 处理聊天消息 (同步)

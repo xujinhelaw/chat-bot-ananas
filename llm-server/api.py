@@ -43,7 +43,7 @@ else:
     DEVICE_ID = ""
     CUDA_DEVICE = "cpu"
     TORCH_DTYPE = torch.float32
-    rint("使用CPU")
+    print("使用CPU")
 
 # 清理GPU内存函数
 def torch_gc():
