@@ -1,0 +1,28 @@
+name: Local Config
+version: 1.0.0
+schema: v1
+full_roles: &full_roles
+  roles:
+    - chat
+    - autocomplete
+    - edit
+    - apply
+models:
+  - name: qwen3-coder-flash
+    provider: vllm
+    model: qwen3-coder-flash
+    apiBase: http://localhost:6006/v1
+    <<: *full_roles
+    defaultCompletionOptions:
+      contextLength: 65536
+      temperature: 0.5
+    autocompleteOptions:
+      onlyMyCode: true
+      debounceDelay: 400
+      maxPromptTokens: 4096
+      template:
+        <|im_start|>system
+        You are a code completion assistant.<|im_end|>
+        <|im_start|>user
+        <|fim_prefix|>{{{prefix}}}<|fim_suffix|>{{{suffix}}}<|fim_middle|><|im_end|>
+        <|im_start|>assistant

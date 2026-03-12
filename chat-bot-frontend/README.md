@@ -1,4 +1,4 @@
-# chat-bot-frontend
+# chat-bot-frontend 聊天机器人前端模块
 
 ## Project setup
 ```
