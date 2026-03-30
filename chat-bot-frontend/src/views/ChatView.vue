@@ -136,7 +136,7 @@ export default {
       this.thinkStreamText = "";
 
       try {
-        const response = await fetch("http://localhost:8080/api/chat-stream", {
+        const response = await fetch("http://localhost:8080/api/chat", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
