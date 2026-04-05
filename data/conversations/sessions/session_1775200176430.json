@@ -1,0 +1,51 @@
+{
+  "sessionId" : "session_1775200176430",
+  "title" : "你是谁？",
+  "createTime" : "2026-04-03T15:09:36.4305362",
+  "updateTime" : "2026-04-03T16:04:50.4887581",
+  "messages" : [ {
+    "role" : "user",
+    "content" : "你是谁？",
+    "timestamp" : "2026-04-03T15:09:41.2344687"
+  }, {
+    "role" : "user",
+    "content" : "你是谁？",
+    "timestamp" : "2026-04-03T15:10:09.8226794"
+  }, {
+    "role" : "assistant",
+    "content" : "\n\nI am an intelligent assistant.",
+    "timestamp" : "2026-04-03T15:10:09.8256786"
+  }, {
+    "role" : "user",
+    "content" : "我是xujinhe",
+    "timestamp" : "2026-04-03T15:10:45.003893"
+  }, {
+    "role" : "assistant",
+    "content" : "\n\n我是xujinhe",
+    "timestamp" : "2026-04-03T15:10:45.0078902"
+  }, {
+    "role" : "user",
+    "content" : "你好，请问我叫什么？",
+    "timestamp" : "2026-04-03T15:11:15.4227631"
+  }, {
+    "role" : "assistant",
+    "content" : "\n\nxujinhe",
+    "timestamp" : "2026-04-03T15:11:15.4247657"
+  }, {
+    "role" : "user",
+    "content" : "我是谁？",
+    "timestamp" : "2026-04-03T15:12:27.3199215"
+  }, {
+    "role" : "assistant",
+    "content" : "\n\nxujinhe",
+    "timestamp" : "2026-04-03T15:12:27.3219208"
+  }, {
+    "role" : "user",
+    "content" : "我是谁？",
+    "timestamp" : "2026-04-03T16:04:50.4787585"
+  }, {
+    "role" : "assistant",
+    "content" : "\n\nxujinhe",
+    "timestamp" : "2026-04-03T16:04:50.4877585"
+  } ]
+}

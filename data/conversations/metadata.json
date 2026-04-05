@@ -1,0 +1,19 @@
+{
+  "sessions" : [ {
+    "sessionId" : "session_1775199138113",
+    "title" : "新会话",
+    "updateTime" : "2026-04-03T14:52:18.1148579"
+  }, {
+    "sessionId" : "session_1775199150044",
+    "title" : "我是谁？",
+    "updateTime" : "2026-04-03T14:59:13.8222863"
+  }, {
+    "sessionId" : "session_1775200282440",
+    "title" : "新一轮对话",
+    "updateTime" : "2026-04-03T15:12:02.1796809"
+  }, {
+    "sessionId" : "session_1775200176430",
+    "title" : "你是谁？",
+    "updateTime" : "2026-04-03T16:04:50.4887581"
+  } ]
+}

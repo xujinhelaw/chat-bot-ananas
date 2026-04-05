@@ -51,3 +51,8 @@ logging:
   level:
     org.springframework.ai: DEBUG
     org.springframework.ai.openai: DEBUG
+
+# 会话存储配置
+conversation:
+  storage:
+    path: ./data/conversations

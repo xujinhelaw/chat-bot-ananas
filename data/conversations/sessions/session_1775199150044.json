@@ -1,0 +1,27 @@
+{
+  "sessionId" : "session_1775199150044",
+  "title" : "我是谁？",
+  "createTime" : "2026-04-03T14:52:30.0442224",
+  "updateTime" : "2026-04-03T14:59:13.8222863",
+  "messages" : [ {
+    "role" : "user",
+    "content" : "我是谁？",
+    "timestamp" : "2026-04-03T14:52:53.9427849"
+  }, {
+    "role" : "user",
+    "content" : "我叫xujinhe",
+    "timestamp" : "2026-04-03T14:54:51.7982165"
+  }, {
+    "role" : "user",
+    "content" : "我是谁？",
+    "timestamp" : "2026-04-03T14:55:08.870261"
+  }, {
+    "role" : "user",
+    "content" : "你是谁？",
+    "timestamp" : "2026-04-03T14:55:45.8609143"
+  }, {
+    "role" : "user",
+    "content" : "我是谁？",
+    "timestamp" : "2026-04-03T14:59:13.8212866"
+  } ]
+}

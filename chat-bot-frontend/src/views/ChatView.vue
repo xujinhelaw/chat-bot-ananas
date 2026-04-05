@@ -1,11 +1,12 @@
-<!-- chat-bot-frontend/src/views/ChatView.vue -->
-<!-- 格式化vue的命令：npm run lint --fix -->
 <template>
   <div class="chat-container">
     <!-- 顶部导航栏 -->
     <div class="top-nav">
       <h1>AI 聊天机器人</h1>
       <div class="controls">
+        <router-link to="/conversations">
+          <button class="manage-btn">会话管理</button>
+        </router-link>
         <label class="switch">
           <input
             type="checkbox"
@@ -87,11 +88,12 @@ export default {
       isStreaming: false,
       streamText: "",
       thinkStreamText: "",
-      isThinking: false, // 返回是思考内容的标志位
+      isThinking: false,
+      sessionId: null,
       switchConfig: {
-        ragEnabled: false, // 默认关闭
-        mcpEnabled: false, // 默认关闭
-        thinkEnabled: false, // 默认关闭
+        ragEnabled: false,
+        mcpEnabled: false,
+        thinkEnabled: false,
       },
     };
   },
@@ -105,7 +107,6 @@ export default {
           },
           body: JSON.stringify(this.switchConfig),
         });
-        // 可选：提示用户
         this.messages.push({
           sender: "system",
           text: `RAG 模式已${
@@ -114,7 +115,6 @@ export default {
         });
       } catch (err) {
         console.error("切换 RAG 失败", err);
-        // 恢复原状态
         this.switchConfig.ragEnabled = !this.switchConfig.ragEnabled;
         this.switchConfig.mcpEnabled = !this.switchConfig.mcpEnabled;
         this.switchConfig.thinkEnabled = !this.switchConfig.thinkEnabled;
@@ -124,9 +124,56 @@ export default {
         });
       }
     },
+    async loadConversation(sessionId) {
+      try {
+        const res = await fetch(
+          `http://localhost:8080/api/conversations/${sessionId}`
+        );
+        const conv = await res.json();
+        if (conv.messages && conv.messages.length > 0) {
+          this.messages = conv.messages.map((msg) => ({
+            sender: msg.role === "user" ? "user" : "ai",
+            text: msg.content,
+          }));
+        } else {
+          this.messages = [
+            {
+              sender: "ai",
+              text: "你好！我是你的智能助手，有什么我可以帮你的吗？",
+            },
+          ];
+        }
+      } catch (err) {
+        console.error("加载会话失败", err);
+        this.messages = [
+          {
+            sender: "ai",
+            text: "你好！我是你的智能助手，有什么我可以帮你的吗？",
+          },
+        ];
+      }
+    },
     async sendMessage() {
       const message = this.userInput.trim();
       if (!message || this.isStreaming) return;
+
+      if (!this.sessionId) {
+        try {
+          const res = await fetch("http://localhost:8080/api/conversations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: "新会话" }),
+          });
+          const newConv = await res.json();
+          this.sessionId = newConv.sessionId;
+          this.$router.push({
+            path: "/",
+            query: { sessionId: this.sessionId },
+          });
+        } catch (err) {
+          console.error("创建会话失败", err);
+        }
+      }
 
       this.messages.push({ sender: "user", text: message });
       this.userInput = "";
@@ -136,14 +183,16 @@ export default {
       this.thinkStreamText = "";
 
       try {
-        const response = await fetch("http://localhost:8080/api/chat", {
+        const requestBody = {
+          message: message,
+          sessionId: this.sessionId || "",
+        };
+        const response = await fetch("http://localhost:8080/api/chat-stream", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ message }),
-          // 将 sessionId 作为查询参数发送
-          // 注意：fetch API 不直接支持在 body 中发送 query params，需拼接 URL
+          body: JSON.stringify(requestBody),
         });
 
         if (!response.ok) {
@@ -157,52 +206,35 @@ export default {
 
         let condition = true;
         while (condition) {
-          console.info("circle reader start");
           const { done, value } = await reader.read();
           if (done === true) break;
-          console.info("circle reader value");
           const chunk = decoder.decode(value, { stream: true });
-          console.info(`chunk is: ##`);
-          console.info(JSON.stringify(chunk));
-          console.info(`chunk is: ##`);
-          const lines = chunk.split("\n\n"); // ✅ 解析 SSE 行
+          const lines = chunk.split("\n\n");
 
           for (const line of lines) {
             let dataContent = line.replace(/data:/g, "");
             if (dataContent.indexOf("<think>") !== -1) {
-              console.info(`circle dataContent:#${dataContent}#`);
               this.isThinking = true;
-              console.info(`isThinking:#${this.isThinking}#`);
               dataContent = dataContent.replace(/<think>/g, "").trim();
             }
-            if (dataContent.indexOf("</think>") !== -1) {
-              console.info(`circle dataContent:#${dataContent}#`);
+            if (dataContent.indexOf("") !== -1) {
               this.isThinking = false;
-              console.info(`isThinking:#${this.isThinking}#`);
               dataContent = dataContent.replace(/<\/think>/g, "").trim();
             }
             if (dataContent !== "[DONE]") {
               if (this.isThinking) {
-                this.thinkStreamText += dataContent; // ✅ 追加思考的文档
+                this.thinkStreamText += dataContent;
               } else {
-                this.streamText += dataContent; // ✅ 追加纯净文本
+                this.streamText += dataContent;
               }
-              await this.$nextTick(); // ✅ Vue 2 正确用法
-              // ✅ 3. 使用 setTimeout(0) 让出执行权，强制浏览器渲染
+              await this.$nextTick();
               await new Promise((resolve) => setTimeout(resolve, 0));
               this.scrollToBottom();
             }
           }
-          // 忽略非 data 行
-          console.info("circle reader end");
         }
+
         if (this.streamText) {
-          console.info(
-            "streamText:",
-            (this.thinkStreamText
-              ? `【深度思考】\n${this.thinkStreamText}\n\n`
-              : "") + this.streamText
-          );
           this.messages.push({
             sender: "ai",
             text:
@@ -227,12 +259,9 @@ export default {
       }
     },
     formatThinkText(text) {
-      // ✅ 修正：使用 s 标志匹配多行，.*? 非贪婪匹配
       const thinkPattern = /【深度思考】\n([\s\S]*?)\n\n\n/g;
 
       return text.replace(thinkPattern, (match, content) => {
-        // ✅ 修复：添加 return 并修正字符串
-        console.info(`{content}:"${content}`);
         return `
       <span class="think-content-label">【深度思考】</span>
       <span class="think-content-result">${content}</span>
@@ -247,13 +276,17 @@ export default {
     },
   },
   async mounted() {
-    // 初始化消息
-    this.messages.push({
-      sender: "ai",
-      text: "你好！我是你的智能助手，有什么我可以帮你的吗？",
-    });
+    this.sessionId = this.$route.query.sessionId;
 
-    // 获取当前 RAG 状态
+    if (this.sessionId) {
+      await this.loadConversation(this.sessionId);
+    } else {
+      this.messages.push({
+        sender: "ai",
+        text: "你好！我是你的智能助手，有什么我可以帮你的吗？",
+      });
+    }
+
     try {
       const res = await fetch("http://localhost:8080/config");
       const switchConfig = await res.json();
@@ -262,8 +295,15 @@ export default {
       console.warn("无法获取 RAG 状态，使用默认值");
     }
 
-    // 页面加载后自动滚动到底部
     this.scrollToBottom();
+  },
+  watch: {
+    "$route.query.sessionId"(newId) {
+      this.sessionId = newId;
+      if (newId) {
+        this.loadConversation(newId);
+      }
+    },
   },
 };
 </script>
@@ -323,7 +363,7 @@ export default {
 }
 
 .message p {
-  text-align: left; /* 再次确保左对齐 */
+  text-align: left;
   direction: ltr;
   color: #020202;
 }
@@ -378,30 +418,30 @@ export default {
 
 /* AI 消息容器 */
 .message-ai {
-  align-self: flex-start; /* 左对齐（关键） */
+  align-self: flex-start;
   background-color: #e9ecef;
   color: #212529;
-  text-align: left; /* 文本内容左对齐 */
-  direction: ltr; /* 强制从左到右方向 */
-  max-width: 70%; /* 限制最大宽度，避免撑满 */
+  text-align: left;
+  direction: ltr;
+  max-width: 70%;
   padding: 8px 12px;
   border-radius: 18px;
-  display: inline-block; /* 让宽度随内容变化 */
-  word-break: break-word; /* 长单词换行 */
-  white-space: pre-wrap; /* 保留空格和换行 */
+  display: inline-block;
+  word-break: break-word;
+  white-space: pre-wrap;
 }
 
 /* AI 消息内的段落 */
 .message-ai p {
   margin: 0;
   line-height: 1.4;
-  text-align: left; /* 再次确保左对齐 */
+  text-align: left;
   direction: ltr;
-  min-width: 1ch; /* 至少显示1个字符宽度，避免 collapse */
-  display: inline; /* 让文本流式扩展（可选） */
+  min-width: 1ch;
+  display: inline;
 }
 
-/* "AI 正在思考" 动画：仅当 .typing 类存在且 p 内容为空时显示 */
+/* "AI 正在思考" 动画 */
 .message-ai.typing p::after {
   content: "...";
   animation: typing 1.5s steps(3, end) infinite;

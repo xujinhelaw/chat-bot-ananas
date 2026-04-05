@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import ChatView from "@/views/ChatView.vue";
 import RagManage from "@/views/RagManage.vue";
+import ConversationList from "@/views/ConversationList.vue";
 
 const routes = [
   {
@@ -8,11 +9,15 @@ const routes = [
     name: "home",
     component: ChatView,
   },
-  // 可以添加其他路由
   {
     path: "/rag-manage",
     name: "RagManage",
     component: RagManage,
+  },
+  {
+    path: "/conversations",
+    name: "ConversationList",
+    component: ConversationList,
   },
 ];
 
