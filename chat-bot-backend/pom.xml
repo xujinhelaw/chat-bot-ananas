@@ -73,6 +73,12 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
+        <!-- 解决对接 LM Studio 时 Stream 卡住、假死、不响应-->
+        <dependency>
+            <groupId>io.projectreactor.netty</groupId>
+            <artifactId>reactor-netty-http</artifactId>
+        </dependency>
+        <!-- LLM MCP End-->
     </dependencies>
 
     <build>
